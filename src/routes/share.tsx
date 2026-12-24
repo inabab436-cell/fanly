@@ -1,0 +1,165 @@
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
+import { Screen, primaryButton } from "@/components/Screen";
+import { getArtist, type Artist } from "@/lib/artists";
+import { deliverFile } from "@/lib/deliver-file";
+import { useFanly } from "@/lib/fanly-store";
+
+export const Route = createFileRoute("/share")({
+  head: () => ({
+    meta: [
+      { title: "كارت المشاركة — Fanly" },
+      { name: "description", content: "صورة جاهزة تشاركها على تويتر وتقول إنت فان مين." },
+      { property: "og:title", content: "كارت المشاركة — Fanly" },
+      { property: "og:description", content: "صورة جاهزة تشاركها على تويتر وتقول إنت فان مين." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ShareCard,
+});
+
+/** Twitter's 16:9 image size. */
+const W = 1200;
+const H = 675;
+
+async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const css = getComputedStyle(document.documentElement);
+  const token = (name: string) => css.getPropertyValue(name).trim();
+  const display = '"Amiri", serif';
+  const sans = '"IBM Plex Sans Arabic", sans-serif';
+  const latin = '"Cormorant Garamond", serif';
+  await Promise.all([
+    document.fonts.load(`400 100px ${display}`, "أنا فان"),
+    document.fonts.load(`400 30px ${sans}`, "أنا فان"),
+    document.fonts.load(`italic 500 60px ${latin}`, "Fanly"),
+  ]);
+
+  ctx.fillStyle = token("--background");
+  ctx.fillRect(0, 0, W, H);
+
+  const glow = ctx.createRadialGradient(240, 0, 0, 240, 0, 720);
+  glow.addColorStop(0, token("--rose-soft"));
+  glow.addColorStop(1, token("--background"));
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Monogram
+  const hue = artist?.hue ?? 20;
+  const cx = 290;
+  const cy = 310;
+  ctx.strokeStyle = token("--rose");
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 196, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = `oklch(0.93 0.03 ${hue})`;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 160, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = `oklch(0.4 0.07 ${hue})`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `400 190px ${display}`;
+  ctx.fillText(artist ? artist.name.charAt(0) : "ف", cx, cy + 8);
+
+  // Text
+  const right = W - 96;
+  ctx.direction = "rtl";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = token("--muted-foreground");
+  ctx.font = `400 38px ${sans}`;
+  ctx.fillText(artist ? "أنا فان" : "أنا على", right, 218);
+
+  ctx.fillStyle = token("--foreground");
+  const title = artist ? artist.name : "Fanly";
+  let size = 190;
+  ctx.font = `400 ${size}px ${display}`;
+  while (ctx.measureText(title).width > 560 && size > 90) {
+    size -= 6;
+    ctx.font = `400 ${size}px ${display}`;
+  }
+  ctx.fillText(title, right, 372);
+
+  ctx.fillStyle = token("--rose");
+  ctx.fillRect(right - 64, 448, 64, 2);
+
+  ctx.fillStyle = token("--muted-foreground");
+  ctx.font = `400 32px ${sans}`;
+  ctx.fillText("تعالى ندردش مع فانز زيّنا.", right, 512);
+
+  // Wordmark
+  ctx.direction = "ltr";
+  ctx.textAlign = "left";
+  ctx.fillStyle = token("--foreground");
+  ctx.font = `italic 500 64px ${latin}`;
+  ctx.fillText("Fanly", 96, H - 72);
+}
+
+function ShareCard() {
+  const { ready, favorite } = useFanly();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [image, setImage] = useState<Blob | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!ready || !canvas) return;
+    let cancelled = false;
+    setImage(null);
+    void drawCard(canvas, getArtist(favorite)).then(() => {
+      canvas.toBlob((blob) => {
+        if (!cancelled) setImage(blob);
+      }, "image/png");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, favorite]);
+
+  return (
+    <Screen>
+      <header className="flex items-center px-2 pt-safe">
+        <Link
+          to="/chats"
+          aria-label="رجوع للدردشات"
+          className="inline-flex size-10 items-center justify-center rounded-full text-foreground/70 transition active:bg-muted"
+        >
+          <ChevronRight className="size-6" strokeWidth={1.75} />
+        </Link>
+      </header>
+
+      <main className="flex-1 px-6 pt-6">
+        <h1 className="font-display text-[2.5rem] leading-tight">كارت المشاركة</h1>
+        <p className="mt-1 text-sm text-muted-foreground">صورة جاهزة لتويتر.</p>
+
+        <canvas
+          ref={canvasRef}
+          width={W}
+          height={H}
+          role="img"
+          aria-label="كارت مشاركة Fanly"
+          className="mt-7 aspect-[16/9] w-full rounded-2xl border shadow-soft"
+        />
+      </main>
+
+      <div className="px-6 pt-8 pb-safe">
+        <button
+          type="button"
+          disabled={!image}
+          onClick={() => {
+            if (image) void deliverFile(image, "fanly-card.png");
+          }}
+          className={primaryButton}
+        >
+          حفظ الصورة
+        </button>
+      </div>
+    </Screen>
+  );
+}
