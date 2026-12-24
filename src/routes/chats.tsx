@@ -40,7 +40,7 @@ function Chats() {
       </header>
 
       <main className="flex-1 px-6 pb-36 pt-8">
-        <h1 className="font-display text-[2.5rem] leading-tight">الدردشات</h1>
+        <h1 className="font-display text-[1.625rem] font-medium leading-snug">الدردشات</h1>
 
         {ready && visible.length === 0 ? (
           <p className="mt-16 text-center text-sm leading-relaxed text-muted-foreground">
@@ -61,7 +61,7 @@ function Chats() {
                     params={{ chatId: chat.id }}
                     className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 py-4 transition active:opacity-60"
                   >
-                    <Monogram artist={artist} className="size-12 text-2xl" />
+                    <Monogram artist={artist} className="size-12 text-lg" />
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
                         <span className="truncate text-[0.9375rem] font-medium">{chat.alias}</span>

@@ -12,7 +12,7 @@ export function Monogram({ artist, className }: { artist: Artist; className?: st
         className,
       )}
     >
-      <span className="translate-y-[0.04em]">{artist.name.charAt(0)}</span>
+      <span>{artist.name.charAt(0)}</span>
     </span>
   );
 }

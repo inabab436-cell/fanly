@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Screen, primaryButton } from "@/components/Screen";
+import { Screen, Wordmark, primaryButton } from "@/components/Screen";
 import { useFanly } from "@/lib/fanly-store";
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -23,28 +23,57 @@ function Index() {
   const hasChats = chats.some((c) => !c.blocked);
 
   return (
-    <div className="glow">
-      <Screen className="px-7 pt-safe pb-safe">
-        <main className="flex flex-1 flex-col items-center justify-center text-center">
-          <h1 dir="ltr" className="font-latin text-[5.5rem] italic leading-none tracking-tight">
-            Fanly
-          </h1>
-          <span className="mt-7 block h-px w-10 bg-rose" />
-          <p className="mt-7 max-w-[17rem] font-display text-[1.75rem] leading-snug text-foreground/85">
-            اختار فنانتك، ودردش مع فان بيحبها زيّك.
-          </p>
-        </main>
-        <div className="flex flex-col items-center gap-4 pb-4">
-          <Link to="/pick" className={primaryButton}>
-            ابدأ
+    <Screen className="px-7 pt-safe pb-safe">
+      <header className="flex items-center justify-between">
+        <Wordmark />
+        {hasChats ? (
+          <Link to="/chats" className="py-2 text-sm text-muted-foreground">
+            الدردشات
           </Link>
-          {hasChats ? (
-            <Link to="/chats" className="py-2 text-sm text-muted-foreground">
-              الدردشات
-            </Link>
-          ) : null}
-        </div>
-      </Screen>
-    </div>
+        ) : null}
+      </header>
+
+      <main className="flex flex-1 flex-col items-center justify-center text-center">
+        <MatchMark />
+        <h1 className="mt-10 max-w-[16rem] font-display text-[1.375rem] font-medium leading-relaxed">
+          اختار فنانتك، ودردش مع فان بيحبها زيّك.
+        </h1>
+      </main>
+
+      <div className="pb-4">
+        <Link to="/pick" className={primaryButton}>
+          ابدأ
+        </Link>
+      </div>
+    </Screen>
+  );
+}
+
+/** Two fans, one shared artist: the idea of Fanly as a small diagram. */
+function MatchMark() {
+  return (
+    <svg viewBox="0 0 300 172" className="w-full max-w-[17.5rem]" role="img" aria-label="إنت وفان تاني بتحبوا نفس الفنانة">
+      <defs>
+        <clipPath id="match-overlap">
+          <circle cx="190" cy="86" r="80" />
+        </clipPath>
+      </defs>
+      <circle cx="110" cy="86" r="80" className="fill-card" />
+      <circle cx="190" cy="86" r="80" className="fill-card" />
+      <circle cx="110" cy="86" r="80" clipPath="url(#match-overlap)" className="fill-rose-soft" />
+      <circle cx="110" cy="86" r="80" fill="none" strokeWidth="1" className="stroke-foreground/25" />
+      <circle cx="190" cy="86" r="80" fill="none" strokeWidth="1" className="stroke-foreground/25" />
+      <g textAnchor="middle" className="font-sans" fontSize="13">
+        <text x="232" y="91" className="fill-muted-foreground">
+          إنت
+        </text>
+        <text x="68" y="91" className="fill-muted-foreground">
+          فان تاني
+        </text>
+        <text x="150" y="91" fontSize="12.5" fontWeight="500" className="fill-foreground">
+          فنانتكم
+        </text>
+      </g>
+    </svg>
   );
 }

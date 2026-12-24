@@ -32,7 +32,7 @@ function Pick() {
       </header>
 
       <main className="flex-1 px-6 pb-36 pt-8">
-        <h1 className="font-display text-[2.5rem] leading-tight">مين فنانتك؟</h1>
+        <h1 className="font-display text-[1.625rem] font-medium leading-snug">مين فنانتك؟</h1>
         <p className="mt-1 text-sm text-muted-foreground">اختار فنانتك المفضلة.</p>
 
         <div role="radiogroup" aria-label="فنانتك المفضلة" className="mt-7 grid grid-cols-3 gap-x-3 gap-y-6">
@@ -53,7 +53,7 @@ function Pick() {
                     selected && "ring-primary",
                   )}
                 >
-                  <Monogram artist={artist} className="size-[4.5rem] text-4xl" />
+                  <Monogram artist={artist} className="size-[4.5rem] text-2xl" />
                   {selected ? (
                     <span className="absolute -bottom-0.5 -left-0.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
                       <Check className="size-3.5" strokeWidth={2.5} />
@@ -76,7 +76,7 @@ function Pick() {
         {favorite ? (
           <section className="mt-10 border-t pt-7">
             <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-2xl">فنانات تانيين</h2>
+              <h2 className="font-display text-lg font-medium">فنانات تانيين</h2>
               <span className="text-xs text-muted-foreground">
                 اختياري · {extras.length} من {MAX_EXTRAS}
               </span>

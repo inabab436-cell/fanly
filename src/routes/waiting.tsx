@@ -77,7 +77,7 @@ function Waiting() {
           <div className="relative flex size-64 items-center justify-center">
             <span className="animate-ripple absolute inset-0 rounded-full border border-rose" />
             <span className="animate-ripple absolute inset-0 rounded-full border border-rose [animation-delay:1.6s]" />
-            {artist ? <Monogram artist={artist} className="size-24 text-5xl shadow-soft" /> : null}
+            {artist ? <Monogram artist={artist} className="size-24 text-4xl shadow-soft" /> : null}
           </div>
 
           <p
@@ -89,7 +89,7 @@ function Waiting() {
             {mm}:{ss}
           </p>
 
-          <p className="mt-5 min-h-16 max-w-[18rem] font-display text-2xl leading-snug text-foreground/85">
+          <p className="mt-5 min-h-14 max-w-[18rem] font-display text-lg leading-relaxed text-foreground/85">
             {line}
           </p>
 

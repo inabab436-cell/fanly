@@ -33,8 +33,7 @@
 
 @theme inline {
   --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Amiri", "IBM Plex Sans Arabic", serif;
-  --font-latin: "Cormorant Garamond", "Times New Roman", serif;
+  --font-display: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
   --color-rose: var(--rose);
   --color-rose-soft: var(--rose-soft);
   --shadow-soft: var(--shadow-soft);

@@ -29,13 +29,13 @@ async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
   if (!ctx) return;
   const css = getComputedStyle(document.documentElement);
   const token = (name: string) => css.getPropertyValue(name).trim();
-  const display = '"Amiri", serif';
+  const display = '"Alexandria", sans-serif';
   const sans = '"IBM Plex Sans Arabic", sans-serif';
-  const latin = '"Cormorant Garamond", serif';
   await Promise.all([
-    document.fonts.load(`400 100px ${display}`, "أنا فان"),
+    document.fonts.load(`500 100px ${display}`, "أنا فان"),
+    document.fonts.load(`300 100px ${display}`, "أنا فان"),
     document.fonts.load(`400 30px ${sans}`, "أنا فان"),
-    document.fonts.load(`italic 500 60px ${latin}`, "Fanly"),
+    document.fonts.load(`600 60px ${display}`, "Fanly"),
   ]);
 
   ctx.fillStyle = token("--background");
@@ -65,7 +65,7 @@ async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
   ctx.fillStyle = `oklch(0.4 0.07 ${hue})`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `400 190px ${display}`;
+  ctx.font = `300 150px ${display}`;
   ctx.fillText(artist ? artist.name.charAt(0) : "ف", cx, cy + 8);
 
   // Text
@@ -75,30 +75,30 @@ async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = token("--muted-foreground");
   ctx.font = `400 38px ${sans}`;
-  ctx.fillText(artist ? "أنا فان" : "أنا على", right, 218);
+  ctx.fillText(artist ? "أنا فان" : "أنا على", right, 226);
 
   ctx.fillStyle = token("--foreground");
   const title = artist ? artist.name : "Fanly";
-  let size = 190;
-  ctx.font = `400 ${size}px ${display}`;
-  while (ctx.measureText(title).width > 560 && size > 90) {
+  let size = 120;
+  ctx.font = `500 ${size}px ${display}`;
+  while (ctx.measureText(title).width > 560 && size > 60) {
     size -= 6;
-    ctx.font = `400 ${size}px ${display}`;
+    ctx.font = `500 ${size}px ${display}`;
   }
-  ctx.fillText(title, right, 372);
+  ctx.fillText(title, right, 356);
 
   ctx.fillStyle = token("--rose");
-  ctx.fillRect(right - 64, 448, 64, 2);
+  ctx.fillRect(right - 56, 412, 56, 3);
 
   ctx.fillStyle = token("--muted-foreground");
   ctx.font = `400 32px ${sans}`;
-  ctx.fillText("تعالى ندردش مع فانز زيّنا.", right, 512);
+  ctx.fillText("تعالى ندردش مع فانز زيّنا.", right, 478);
 
   // Wordmark
   ctx.direction = "ltr";
   ctx.textAlign = "left";
   ctx.fillStyle = token("--foreground");
-  ctx.font = `italic 500 64px ${latin}`;
+  ctx.font = `600 44px ${display}`;
   ctx.fillText("Fanly", 96, H - 72);
 }
 
@@ -135,7 +135,7 @@ function ShareCard() {
       </header>
 
       <main className="flex-1 px-6 pt-6">
-        <h1 className="font-display text-[2.5rem] leading-tight">كارت المشاركة</h1>
+        <h1 className="font-display text-[1.625rem] font-medium leading-snug">كارت المشاركة</h1>
         <p className="mt-1 text-sm text-muted-foreground">صورة جاهزة لتويتر.</p>
 
         <canvas

@@ -58,7 +58,7 @@ function ChatScreen() {
   if (!chat || !artist) {
     return (
       <Screen className="items-center justify-center gap-6 px-7 text-center">
-        <p className="font-display text-3xl">الدردشة دي مش موجودة</p>
+        <p className="font-display text-xl font-medium">الدردشة دي مش موجودة</p>
         <Link to="/chats" className={primaryButton}>
           الدردشات
         </Link>
@@ -79,7 +79,7 @@ function ChatScreen() {
         <Link to="/chats" aria-label="رجوع للدردشات" className={iconButton}>
           <ChevronRight className="size-6" strokeWidth={1.75} />
         </Link>
-        <Monogram artist={artist} className="size-9 text-xl" />
+        <Monogram artist={artist} className="size-9 text-base" />
         <div className="min-w-0 flex-1 pr-1.5">
           <p className="truncate text-[0.9375rem] font-medium leading-tight">{chat.alias}</p>
           <p className="truncate text-xs text-muted-foreground">فان {artist.name}</p>
@@ -93,7 +93,7 @@ function ChatScreen() {
           </AlertDialogTrigger>
           <AlertDialogContent className="max-w-[22rem] rounded-3xl">
             <AlertDialogHeader>
-              <AlertDialogTitle className="font-display text-2xl font-medium">
+              <AlertDialogTitle className="font-display text-lg font-medium">
                 تبلّغ عن {chat.alias}؟
               </AlertDialogTitle>
               <AlertDialogDescription>
@@ -124,7 +124,7 @@ function ChatScreen() {
           </AlertDialogTrigger>
           <AlertDialogContent className="max-w-[22rem] rounded-3xl">
             <AlertDialogHeader>
-              <AlertDialogTitle className="font-display text-2xl font-medium">
+              <AlertDialogTitle className="font-display text-lg font-medium">
                 تحظر {chat.alias}؟
               </AlertDialogTitle>
               <AlertDialogDescription>
@@ -151,7 +151,7 @@ function ChatScreen() {
       <main className="flex-1 overflow-y-auto overscroll-contain px-4 py-5">
         <div className="mb-6 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border bg-card py-1.5 pl-4 pr-1.5 text-[0.8125rem] text-foreground/80 shadow-soft">
-            <Monogram artist={artist} className="size-6 text-sm" />
+            <Monogram artist={artist} className="size-6 text-xs" />
             إنتوا الاتنين بتحبوا {artist.name}
           </span>
         </div>

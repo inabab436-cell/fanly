@@ -16,7 +16,7 @@ export function Wordmark({ className }: { className?: string }) {
     <Link
       to="/"
       dir="ltr"
-      className={cn("font-latin text-2xl italic tracking-tight text-foreground", className)}
+      className={cn("font-display text-xl font-semibold tracking-tight text-foreground", className)}
     >
       Fanly
     </Link>
