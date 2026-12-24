@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { setLang, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Phone-width page frame shared by every screen. */
@@ -20,6 +21,22 @@ export function Wordmark({ className }: { className?: string }) {
     >
       Fanly
     </Link>
+  );
+}
+
+/** Switches the whole app between Arabic and English. */
+export function LangToggle({ className }: { className?: string }) {
+  const { lang, t } = useT();
+  const next = lang === "ar" ? "en" : "ar";
+  return (
+    <button
+      type="button"
+      lang={next}
+      onClick={() => setLang(next)}
+      className={cn("py-2 text-sm text-muted-foreground transition active:opacity-60", className)}
+    >
+      {t.switchTo}
+    </button>
   );
 }
 

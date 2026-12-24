@@ -17,15 +17,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { getArtist } from "@/lib/artists";
 import { blockChat, reportChat, sendMessage, useFanly } from "@/lib/fanly-store";
+import { artistName, fanAlias, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/chat/$chatId")({
   head: () => ({
     meta: [
       { title: "دردشة — Fanly" },
-      { name: "description", content: "دردشة مع فان بيحب نفس فنانتك." },
+      { name: "description", content: "دردشة مع معجب يحبّ فنانتك نفسها." },
       { property: "og:title", content: "دردشة — Fanly" },
-      { property: "og:description", content: "دردشة مع فان بيحب نفس فنانتك." },
+      { property: "og:description", content: "دردشة مع معجب يحبّ فنانتك نفسها." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -40,6 +41,7 @@ const iconButton =
 function ChatScreen() {
   const { chatId } = Route.useParams();
   const { ready, chats, typing } = useFanly();
+  const { lang, t } = useT();
   const navigate = useNavigate();
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -58,13 +60,16 @@ function ChatScreen() {
   if (!chat || !artist) {
     return (
       <Screen className="items-center justify-center gap-6 px-7 text-center">
-        <p className="font-display text-xl font-medium">الدردشة دي مش موجودة</p>
+        <p className="font-display text-xl font-medium">{t.chatMissing}</p>
         <Link to="/chats" className={primaryButton}>
-          الدردشات
+          {t.chats}
         </Link>
       </Screen>
     );
   }
+
+  const alias = fanAlias(chat.alias, t);
+  const name = artistName(artist, lang);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -76,41 +81,41 @@ function ChatScreen() {
   return (
     <Screen className="h-dvh">
       <header className="flex items-center gap-1 border-b bg-background/85 px-2 pb-2.5 pt-safe backdrop-blur-md">
-        <Link to="/chats" aria-label="رجوع للدردشات" className={iconButton}>
-          <ChevronRight className="size-6" strokeWidth={1.75} />
+        <Link to="/chats" aria-label={t.backToChats} className={iconButton}>
+          <ChevronRight className="size-6 ltr:rotate-180" strokeWidth={1.75} />
         </Link>
         <Monogram artist={artist} className="size-9 text-base" />
-        <div className="min-w-0 flex-1 pr-1.5">
-          <p className="truncate text-[0.9375rem] font-medium leading-tight">{chat.alias}</p>
-          <p className="truncate text-xs text-muted-foreground">فان {artist.name}</p>
+        <div className="min-w-0 flex-1 ps-1.5">
+          <p className="truncate text-[0.9375rem] font-medium leading-tight">{alias}</p>
+          <p className="truncate text-xs text-muted-foreground">{t.fanOf(name)}</p>
         </div>
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <button type="button" aria-label="إبلاغ" className={iconButton}>
+            <button type="button" aria-label={t.report} className={iconButton}>
               <Flag className="size-[1.125rem]" strokeWidth={1.75} />
             </button>
           </AlertDialogTrigger>
           <AlertDialogContent className="max-w-[22rem] rounded-3xl">
             <AlertDialogHeader>
               <AlertDialogTitle className="font-display text-lg font-medium">
-                تبلّغ عن {chat.alias}؟
+                {t.reportTitle(alias)}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                {chat.reported ? "بلّغت عن الدردشة دي قبل كده." : "هنراجع الدردشة دي."}
+                {chat.reported ? t.reportedBefore : t.reportBody}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="h-11 rounded-full">إلغاء</AlertDialogCancel>
+              <AlertDialogCancel className="h-11 rounded-full">{t.cancel}</AlertDialogCancel>
               <AlertDialogAction
                 className="h-11 rounded-full"
                 disabled={chat.reported}
                 onClick={() => {
                   reportChat(chatId);
-                  toast("وصلنا بلاغك");
+                  toast(t.reportDone);
                 }}
               >
-                إبلاغ
+                {t.report}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -118,30 +123,30 @@ function ChatScreen() {
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <button type="button" aria-label="حظر" className={iconButton}>
+            <button type="button" aria-label={t.block} className={iconButton}>
               <Ban className="size-[1.125rem]" strokeWidth={1.75} />
             </button>
           </AlertDialogTrigger>
           <AlertDialogContent className="max-w-[22rem] rounded-3xl">
             <AlertDialogHeader>
               <AlertDialogTitle className="font-display text-lg font-medium">
-                تحظر {chat.alias}؟
+                {t.blockTitle(alias)}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                الدردشة هتتشال من عندك ومش هتتوصلوا ببعض تاني.
+                {t.blockBody}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="h-11 rounded-full">إلغاء</AlertDialogCancel>
+              <AlertDialogCancel className="h-11 rounded-full">{t.cancel}</AlertDialogCancel>
               <AlertDialogAction
                 className="h-11 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 onClick={() => {
                   blockChat(chatId);
-                  toast("تم الحظر");
+                  toast(t.blockDone);
                   void navigate({ to: "/chats", replace: true });
                 }}
               >
-                حظر
+                {t.block}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -150,15 +155,15 @@ function ChatScreen() {
 
       <main className="flex-1 overflow-y-auto overscroll-contain px-4 py-5">
         <div className="mb-6 flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border bg-card py-1.5 pl-4 pr-1.5 text-[0.8125rem] text-foreground/80 shadow-soft">
+          <span className="inline-flex items-center gap-2 rounded-full border bg-card py-1.5 ps-1.5 pe-4 text-[0.8125rem] text-foreground/80 shadow-soft">
             <Monogram artist={artist} className="size-6 text-xs" />
-            إنتوا الاتنين بتحبوا {artist.name}
+            {t.bothLove(name)}
           </span>
         </div>
 
         <ol className="flex flex-col gap-1.5">
           {chat.messages.map((m) => (
-            <li key={m.id} className={cn("flex", m.from === "me" ? "justify-start" : "justify-end")}>
+            <li key={m.id} className={cn("flex", m.from === "me" ? "rtl:justify-start ltr:justify-end" : "rtl:justify-end ltr:justify-start")}>
               <p
                 className={cn(
                   "max-w-[78%] whitespace-pre-wrap break-words rounded-[1.375rem] px-4 py-2.5 text-[0.9375rem] leading-relaxed",
@@ -172,7 +177,7 @@ function ChatScreen() {
             </li>
           ))}
           {isTyping ? (
-            <li className="flex justify-end" aria-label="بيكتب…">
+            <li className="flex rtl:justify-end ltr:justify-start" aria-label={t.typing}>
               <span className="flex items-center gap-1 rounded-[1.375rem] rounded-bl-md border bg-card px-4 py-3.5">
                 <span className="animate-dot size-1.5 rounded-full bg-muted-foreground" />
                 <span className="animate-dot size-1.5 rounded-full bg-muted-foreground [animation-delay:0.2s]" />
@@ -188,15 +193,15 @@ function ChatScreen() {
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          aria-label="رسالتك"
-          placeholder="اكتب رسالة"
+          aria-label={t.yourMessage}
+          placeholder={t.writeMessage}
           autoComplete="off"
           enterKeyHint="send"
           className="h-12 min-w-0 flex-1 rounded-full border bg-card px-5 text-base outline-hidden placeholder:text-muted-foreground focus-visible:border-ring"
         />
         <button
           type="submit"
-          aria-label="إرسال"
+          aria-label={t.send}
           disabled={!draft.trim()}
           className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-30"
         >

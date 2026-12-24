@@ -231,3 +231,8 @@
 @utility animate-dot {
   animation: dot 1.2s ease-in-out infinite;
 }
+
+/* Hidden for a moment while a saved English choice is applied (see __root.tsx). */
+html.lang-pending body {
+  visibility: hidden;
+}

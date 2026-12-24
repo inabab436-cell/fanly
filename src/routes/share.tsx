@@ -5,14 +5,15 @@ import { Screen, primaryButton } from "@/components/Screen";
 import { getArtist, type Artist } from "@/lib/artists";
 import { deliverFile } from "@/lib/deliver-file";
 import { useFanly } from "@/lib/fanly-store";
+import { artistName, useT, type Lang, type Strings } from "@/lib/i18n";
 
 export const Route = createFileRoute("/share")({
   head: () => ({
     meta: [
-      { title: "كارت المشاركة — Fanly" },
-      { name: "description", content: "صورة جاهزة تشاركها على تويتر وتقول إنت فان مين." },
-      { property: "og:title", content: "كارت المشاركة — Fanly" },
-      { property: "og:description", content: "صورة جاهزة تشاركها على تويتر وتقول إنت فان مين." },
+      { title: "بطاقة المشاركة — Fanly" },
+      { name: "description", content: "صورة جاهزة تشاركها على تويتر لتخبر الجميع بفنانتك المفضلة." },
+      { property: "og:title", content: "بطاقة المشاركة — Fanly" },
+      { property: "og:description", content: "صورة جاهزة تشاركها على تويتر لتخبر الجميع بفنانتك المفضلة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -24,7 +25,12 @@ export const Route = createFileRoute("/share")({
 const W = 1200;
 const H = 675;
 
-async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
+async function drawCard(
+  canvas: HTMLCanvasElement,
+  artist: Artist | undefined,
+  lang: Lang,
+  t: Strings,
+) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const css = getComputedStyle(document.documentElement);
@@ -32,9 +38,9 @@ async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
   const display = '"Alexandria", sans-serif';
   const sans = '"IBM Plex Sans Arabic", sans-serif';
   await Promise.all([
-    document.fonts.load(`500 100px ${display}`, "أنا فان"),
-    document.fonts.load(`300 100px ${display}`, "أنا فان"),
-    document.fonts.load(`400 30px ${sans}`, "أنا فان"),
+    document.fonts.load(`500 100px ${display}`, t.cardFanOf),
+    document.fonts.load(`300 100px ${display}`, t.cardFanOf),
+    document.fonts.load(`400 30px ${sans}`, t.cardFanOf),
     document.fonts.load(`600 60px ${display}`, "Fanly"),
   ]);
 
@@ -66,33 +72,35 @@ async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `300 150px ${display}`;
-  ctx.fillText(artist ? artist.name.charAt(0) : "ف", cx, cy + 8);
+  const name = artist ? artistName(artist, lang) : null;
+  ctx.fillText(name ? name.charAt(0) : "F", cx, cy + 8);
 
   // Text
-  const right = W - 96;
-  ctx.direction = "rtl";
-  ctx.textAlign = "right";
+  const rtl = t.dir === "rtl";
+  const edge = rtl ? W - 96 : 544;
+  ctx.direction = t.dir;
+  ctx.textAlign = rtl ? "right" : "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = token("--muted-foreground");
   ctx.font = `400 38px ${sans}`;
-  ctx.fillText(artist ? "أنا فان" : "أنا على", right, 226);
+  ctx.fillText(name ? t.cardFanOf : t.cardOn, edge, 226);
 
   ctx.fillStyle = token("--foreground");
-  const title = artist ? artist.name : "Fanly";
+  const title = name ?? "Fanly";
   let size = 120;
   ctx.font = `500 ${size}px ${display}`;
   while (ctx.measureText(title).width > 560 && size > 60) {
     size -= 6;
     ctx.font = `500 ${size}px ${display}`;
   }
-  ctx.fillText(title, right, 356);
+  ctx.fillText(title, edge, 356);
 
   ctx.fillStyle = token("--rose");
-  ctx.fillRect(right - 56, 412, 56, 3);
+  ctx.fillRect(rtl ? edge - 56 : edge, 412, 56, 3);
 
   ctx.fillStyle = token("--muted-foreground");
   ctx.font = `400 32px ${sans}`;
-  ctx.fillText("تعالى ندردش مع فانز زيّنا.", right, 478);
+  ctx.fillText(t.cardInvite, edge, 478);
 
   // Wordmark
   ctx.direction = "ltr";
@@ -104,6 +112,7 @@ async function drawCard(canvas: HTMLCanvasElement, artist: Artist | undefined) {
 
 function ShareCard() {
   const { ready, favorite } = useFanly();
+  const { lang, t } = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<Blob | null>(null);
 
@@ -112,7 +121,7 @@ function ShareCard() {
     if (!ready || !canvas) return;
     let cancelled = false;
     setImage(null);
-    void drawCard(canvas, getArtist(favorite)).then(() => {
+    void drawCard(canvas, getArtist(favorite), lang, t).then(() => {
       canvas.toBlob((blob) => {
         if (!cancelled) setImage(blob);
       }, "image/png");
@@ -120,30 +129,30 @@ function ShareCard() {
     return () => {
       cancelled = true;
     };
-  }, [ready, favorite]);
+  }, [ready, favorite, lang, t]);
 
   return (
     <Screen>
       <header className="flex items-center px-2 pt-safe">
         <Link
           to="/chats"
-          aria-label="رجوع للدردشات"
+          aria-label={t.backToChats}
           className="inline-flex size-10 items-center justify-center rounded-full text-foreground/70 transition active:bg-muted"
         >
-          <ChevronRight className="size-6" strokeWidth={1.75} />
+          <ChevronRight className="size-6 ltr:rotate-180" strokeWidth={1.75} />
         </Link>
       </header>
 
       <main className="flex-1 px-6 pt-6">
-        <h1 className="font-display text-[1.625rem] font-medium leading-snug">كارت المشاركة</h1>
-        <p className="mt-1 text-sm text-muted-foreground">صورة جاهزة لتويتر.</p>
+        <h1 className="font-display text-[1.625rem] font-medium leading-snug">{t.shareCard}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t.shareHint}</p>
 
         <canvas
           ref={canvasRef}
           width={W}
           height={H}
           role="img"
-          aria-label="كارت مشاركة Fanly"
+          aria-label={t.shareCanvasLabel}
           className="mt-7 aspect-[16/9] w-full rounded-2xl border shadow-soft"
         />
       </main>
@@ -157,7 +166,7 @@ function ShareCard() {
           }}
           className={primaryButton}
         >
-          حفظ الصورة
+          {t.saveImage}
         </button>
       </div>
     </Screen>

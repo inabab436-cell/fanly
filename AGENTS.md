@@ -33,4 +33,5 @@ use the editor.
 
 - All app data (chosen artists, chats, messages) is read and written only through `src/lib/fanly-store.ts`; screens never touch storage directly. Why: it is a browser-only demo layer today and gets swapped for the real backend in one place.
 - Pure business rules live in their own module under `src/lib/` with a test in `src/test/` (e.g. `selection.ts`). Why: rules stay testable without the UI.
-- UI is Arabic, RTL and phone-width (`Screen` in `src/components/Screen.tsx`); colors and fonts come from tokens in `src/styles.css`.
+- UI is phone-width (`Screen` in `src/components/Screen.tsx`); colors and fonts come from tokens in `src/styles.css`.
+- Every visible string, artist names included, comes from `src/lib/i18n.ts` (`useT`), never hard-coded in a screen; layout uses logical or `rtl:`/`ltr:` classes. Why: the app runs in two languages with opposite directions.

@@ -1,6 +1,7 @@
 // Demo data layer: everything lives in the browser until the real backend is connected.
 import { useSyncExternalStore } from "react";
 import { getArtist } from "./artists";
+import { artistName, getLang, stringsFor } from "./i18n";
 import {
   setFavorite as applyFavorite,
   toggleExtra as applyExtra,
@@ -115,20 +116,6 @@ export function blockChat(id: string) {
   updateChat(id, (c) => ({ ...c, blocked: true }));
 }
 
-// Automatic replies from a pretend fan, for trying the chat before real matching exists.
-const REPLIES = [
-  "أنا كمان والله",
-  "بجد؟ أنا بسمع {a} كل يوم تقريبًا",
-  "آخر ألبوم ليها كان حاجة تانية خالص",
-  "أكتر أغنية بتحبها ليها إيه؟",
-  "ده نفس رأيي بالظبط",
-  "حضرت لها حفلة قبل كده؟",
-  "هههه صح",
-  "{a} مالهاش زي بصراحة",
-  "أنا فان من زمان أوي",
-  "طب بدأت تسمعها إمتى؟",
-];
-
 export function sendMessage(chatId: string, text: string) {
   const body = text.trim();
   if (!body) return;
@@ -147,8 +134,12 @@ export function sendMessage(chatId: string, text: string) {
     const chat = state.chats.find((c) => c.id === chatId);
     if (!chat || chat.blocked) return;
     const sent = chat.messages.filter((m) => m.from === "them").length;
-    const template = REPLIES[(chat.createdAt + sent) % REPLIES.length] ?? "أنا كمان";
-    const reply = template.replace("{a}", getArtist(chat.artistId)?.name ?? "");
+    // The pretend fan answers in the language the app is in when the reply is sent.
+    const lang = getLang();
+    const replies = stringsFor(lang).replies;
+    const template = replies[(chat.createdAt + sent) % replies.length] ?? "";
+    const artist = getArtist(chat.artistId);
+    const reply = template.replace("{a}", artist ? artistName(artist, lang) : "");
     updateChat(chatId, (c) => ({
       ...c,
       messages: [...c.messages, { id: newId(), from: "them", text: reply, at: Date.now() }],

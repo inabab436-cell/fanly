@@ -1,8 +1,10 @@
 import type { CSSProperties } from "react";
 import type { Artist } from "@/lib/artists";
+import { artistName, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function Monogram({ artist, className }: { artist: Artist; className?: string }) {
+  const { lang } = useT();
   return (
     <span
       aria-hidden="true"
@@ -12,7 +14,7 @@ export function Monogram({ artist, className }: { artist: Artist; className?: st
         className,
       )}
     >
-      <span>{artist.name.charAt(0)}</span>
+      <span>{artistName(artist, lang).charAt(0)}</span>
     </span>
   );
 }
